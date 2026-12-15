@@ -54,3 +54,39 @@ Forrás: hangalapú tervezési beszélgetés a Nodegents Central projektről.
 - A lefedettségi szint és eszközszám kalkuláció pontos algoritmusa.
 - A BACnet BTL-minősítés és Vendor ID költsége.
 - Az automatikus licenclevonás online fizetési igénye.
+
+## 9. Hordozhatóság és telepítés
+
+- Webes megoldás a jobb: egyetlen gépen fut a stack (nyelvi modell, motor, adatbázis, MCP fájlok), böngészőn keresztül érhető el bárhonnan.
+- Python + FastAPI a backend, a frontend sima HTML/JavaScript vagy könnyű React. A Blazor .NET-Python hidat igényelne, ami bonyolítaná.
+- Docker image tartalmazza a futási környezetet, a modellt és a motort. A felhasználó saját konfigurációja külön volume-ként csatlakozik.
+- A modell mérete: 8B túl nagy. A Qwen3.5-4B a minimális (kb. 2,5 GB 4-biten, 8 GB RAM-on is fut), a Qwen3.5-9B vagy Gemma 4 12B a 16 GB-os célgép reális választása. Mindkettő Apache 2.0.
+- A Qwen család lokálisan GGUF-ként és Alibaba Cloud API-n is elérhető, az Ollama helyi és felhő címkéket is ad.
+- Rugalmas végrehajtás: először helyi modell, ha nincs vagy lassú, a ti szervereteken futó azonos modell, végső esetben publikus API a felhasználó beleegyezésével.
+
+## 10. Két Docker image
+
+- Első image: általános, minden felhasználónak azonos (modell, motor, program).
+- Második image: egyedi felhasználói adat (driver, protokoll leírás, séma, kényszerek).
+- Az MCP image tartalmazza a rendszer sémafájlját is, mert a nyelvi modellnek és a motornak ugyanarra a nézetre van szüksége.
+- A kényszerek a ti oldali konfigurációból jönnek, termékverzió szerint, nem felhasználónként.
+
+## 11. Verziózás
+
+- Nincs szükség mini Git szerverre a konténerben. Elég egy verziótábla: minden mentéskor időbélyegű másolat, az utolsó tíz verzió megőrzése, legördülő listás visszaállítás a felületen.
+- A ti frissítéseket a konténer induláskor vagy gombnyomásra kéri le a regisztrátorból, kézi aktiválással.
+- A GitHub marad a fejlesztői igazság forrása, a futó példányok fogyasztók.
+
+## 12. Adattárolás: SQLite az adatbázis
+
+- JSON fájl is elég lenne, de az SQLite-ot választottuk: egy fájl, nulla szerver, teljes SQL, tranzakciók, konténerben gond nélkül elfér. Később átléphető Postgresre.
+- Audit tábla: ki, mikor, melyik mező, régi és új érték. Visszakövethető, ki mit változtatott.
+- Users tábla jelszó hash-sel, roles tábla (lekérdezés, konfigurálás, admin). FastAPI dependency ellenőrzi a jogosultságot minden kérésnél.
+
+## 13. Config image mint volume helyettesítő
+
+- A volume helyett második Docker image, amiben a konfigurációk vannak.
+- Kompromisszum: minden adatmódosításnál újra kell építeni a képet, ami lassabb, mint fájlírás.
+- Előny: a config image címkéi adják a verziótörténetet, a két image együtt hordozható csomag.
+- Megoldás: a futó konténer a config image-et csak olvassa; mentéskor új config image készül új címkével, a régi érintetlen marad.
+- Technika: `docker build` mappából image-építés, `docker commit` futó konténerből. A rétegek időnként összefésülendők.
