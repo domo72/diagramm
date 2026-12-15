@@ -4,4 +4,4 @@
 
 ## Megjegyzés
 
-Nyitott: hol állítjuk be a jóváhagyott hálózati tartományt? Valószínűleg a szoftver helyi felületén, adminisztrátori beállításként, de ezt érdemes Imre Seboktól tisztázni.
+Nyitott: hol állítjuk be a jóváhagyott hálózati tartományt? Valószínűleg konfigurációban kell megadni, nem a chatben az AI-jal. Ezt tisztázni kell.
