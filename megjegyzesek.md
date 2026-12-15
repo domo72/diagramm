@@ -23,6 +23,7 @@ Megjegyzések: 2026. dec. 15.
 ## 4.2 Alaprajz és elhelyezés (tervezett funkció)
 
 **K7:** Alaprajz feltöltése DXF vagy DWG formátumban. A DWG zárt formátum, offline átalakító kell hozzá (licenc nyitott).
+> Megjegyzés: Bármilyen vektoros formátum megteszi, például SVG is. Nem kell feltétlenül DWG, vagy konvertálni tudunk belőle.
 
 **K8:** A rendszer felismeri a falakat, a polcsorokat és a főutat, és zónákat javasol (relé, DALI-2, 0–10 V).
 
